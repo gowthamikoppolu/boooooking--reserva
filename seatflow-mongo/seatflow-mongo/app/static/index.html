@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reserva</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+  document.documentElement.dataset.theme = localStorage.getItem("reserva-theme") || "light";
+</script>
+<style>
+:root{
+  --bg:#f7f5ff; --panel:#ffffff; --panel-2:#f1edfc; --line:#e4dcf7;
+  --text:#1e1b3a; --muted:#6b6891; --accent:#6d28d9; --accent-2:#f97316; --accent-ink:#ffffff;
+  --ok:#10b981; --warn:#f59e0b; --bad:#ef4444; --info:#3b82f6;
+  --hero-bg:linear-gradient(120deg,#6d28d9 0%,#db2777 55%,#f97316 100%);
+  --hero-text:#ffffff; --hero-sub:rgba(255,255,255,.85); --chip:rgba(255,255,255,.2);
+}
+:root[data-theme="dark"]{
+  --bg:#0f0c1f; --panel:#1a1633; --panel-2:#241f44; --line:#332d5c;
+  --text:#f3f0ff; --muted:#a59fcb; --accent:#a78bfa; --accent-2:#fb923c; --accent-ink:#1e1b3a;
+  --ok:#34d399; --warn:#fbbf24; --bad:#f87171; --info:#60a5fa;
+  --hero-bg:linear-gradient(120deg,#312e81 0%,#6b21a8 50%,#9d174d 100%);
+  --hero-text:#ffffff; --hero-sub:rgba(255,255,255,.85); --chip:rgba(255,255,255,.14);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:grid;grid-template-columns:260px 1fr}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:24px 18px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em}
+.logo-mark{width:38px;height:38px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:18px;box-shadow:0 6px 16px rgba(219,39,119,.25)}
+.side-label{font-size:12px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin:4px 10px;font-weight:600}
+.side-link{display:flex;align-items:center;padding:10px 12px;border-radius:10px;color:var(--text);text-decoration:none;font-weight:500;font-size:15px;border:1px solid transparent;transition:background .15s}
+.side-link:hover{background:var(--panel-2)}
+.side-link.active{background:var(--panel-2);color:var(--accent);border-color:var(--line);font-weight:700}
+.side-foot{margin-top:auto;font-size:13px;color:var(--muted);line-height:1.5}
+.user-mini{display:flex;align-items:center;gap:10px;background:var(--panel-2);border-radius:12px;padding:10px;font-size:13px}
+.user-mini b{display:block;color:var(--text)}
+.user-mini span{color:var(--muted);word-break:break-all}
+main{min-width:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 32px;border-bottom:1px solid var(--line);background:var(--panel)}
+.top-left{display:flex;align-items:center;gap:12px}
+.tagline{color:var(--muted);font-size:15px}
+.top-actions{display:flex;gap:10px;align-items:center}
+.auth-actions{display:flex;gap:10px;align-items:center}
+.icon-btn{border:1px solid var(--line);background:var(--panel-2);color:var(--text);width:40px;height:40px;border-radius:10px;cursor:pointer;font-size:18px;display:inline-grid;place-items:center}
+.menu-btn{display:none}
+.backdrop{display:none}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;display:inline-grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.avatar-link{text-decoration:none}
+.avatar-link:hover .avatar{box-shadow:0 0 0 3px rgba(109,40,217,.25)}
+.content{padding:28px 32px}
+h1{font-size:34px;margin:0 0 6px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:20px;margin:0;font-weight:700}
+h3{margin:0 0 12px}
+.sub{color:var(--muted);margin:0 0 22px}
+.small{font-size:13px}
+.eyebrow{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:10px 16px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;transition:all .2s ease}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--accent-ink);border:0;box-shadow:0 8px 20px rgba(109,40,217,.25)}
+.btn.primary:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(109,40,217,.35)}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+.btn.logout{border-color:var(--bad);color:var(--bad);background:transparent}
+.btn.logout:hover{background:var(--bad);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.sm{padding:6px 10px;font-size:13px}
+
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:40px 36px;margin-bottom:24px;background:var(--hero-bg);color:var(--hero-text);box-shadow:0 20px 50px rgba(109,40,217,.25)}
+.hero::after{content:"";position:absolute;right:-70px;top:-70px;width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,.18);pointer-events:none}
+.hero::before{content:"";position:absolute;right:120px;bottom:-90px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
+.hero h1{font-size:36px;max-width:560px;position:relative;z-index:1;color:var(--hero-text)}
+.hero p{position:relative;z-index:1;max-width:520px;color:var(--hero-sub);margin:8px 0 18px}
+.hero .eyebrow{position:relative;z-index:1;color:var(--hero-text);opacity:.9}
+.hero-chips{position:relative;z-index:1;display:flex;gap:10px;flex-wrap:wrap}
+.hero-chips span{background:var(--chip);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;color:var(--hero-text);backdrop-filter:blur(6px)}
+
+.filters{display:grid;grid-template-columns:2fr 1fr auto;gap:14px;align-items:end;background:var(--panel);border:0;border-radius:16px;padding:18px;margin-bottom:24px;box-shadow:0 4px 18px rgba(30,27,58,.07)}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:600}
+input,select{width:100%;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;font-family:inherit}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(109,40,217,.15)}
+.section-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 14px}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input{width:70px;text-align:center}
+.row-wrap{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px}
+.event{background:var(--panel);border:0;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 4px 18px rgba(30,27,58,.08);transition:transform .2s ease,box-shadow .2s ease}
+.event:hover{transform:translateY(-4px);box-shadow:0 20px 40px rgba(109,40,217,.18)}
+.cover{height:150px;position:relative}
+.cover .initial{position:absolute;left:18px;bottom:10px;font-size:60px;font-weight:800;color:#fff;opacity:.95;text-shadow:0 4px 14px rgba(0,0,0,.25)}
+.date-badge{position:absolute;top:12px;right:12px;background:var(--panel);border-radius:12px;padding:6px 10px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.12);min-width:54px}
+.date-badge b{display:block;font-size:20px;line-height:1.1}
+.date-badge span{font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.event-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.event-title{font-size:17px;font-weight:700;margin:0;line-height:1.3}
+.meta{color:var(--muted);font-size:13px;line-height:1.5}
+.event-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px}
+.price{font-weight:800;font-size:17px;background:linear-gradient(135deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.pill{display:inline-block;font-size:12px;padding:4px 10px;border-radius:999px;font-weight:600}
+.pill.ok{background:rgba(16,185,129,.14);color:var(--ok)}
+.pill.warn{background:rgba(245,158,11,.14);color:var(--warn)}
+.pill.bad{background:rgba(239,68,68,.14);color:var(--bad)}
+.pill.info{background:rgba(109,40,217,.12);color:var(--accent)}
+.countdown{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent-2)}
+.panel{background:var(--panel);border:0;border-radius:18px;padding:24px;max-width:600px;box-shadow:0 4px 18px rgba(30,27,58,.07)}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:0;border-radius:14px;overflow:hidden;box-shadow:0 4px 18px rgba(30,27,58,.07)}
+th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);font-size:14px}
+th{color:var(--muted);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+.stat{background:var(--panel-2);border-radius:14px;padding:14px;color:var(--muted);font-size:13px}
+.stat b{display:block;font-size:24px;font-weight:800;margin-bottom:2px;background:linear-gradient(135deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+.profile-hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding:30px;border-radius:22px;background:var(--hero-bg);color:var(--hero-text);margin-bottom:22px;box-shadow:0 20px 50px rgba(109,40,217,.22)}
+.profile-hero h1{margin:4px 0 6px;color:var(--hero-text)}
+.profile-hero .muted{color:var(--hero-sub)}
+.profile-hero .eyebrow{color:var(--hero-text);opacity:.9}
+.profile-info{flex:1;min-width:220px}
+.avatar.xl{width:88px;height:88px;font-size:30px;box-shadow:0 10px 24px rgba(0,0,0,.18);border:3px solid rgba(255,255,255,.7)}
+.profile-hero .btn.logout{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.7);color:#fff}
+.profile-hero .btn.logout:hover{background:#fff;color:var(--bad)}
+.stat-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.stat-card{display:flex;align-items:center;gap:14px;background:var(--panel);border:0;border-radius:16px;padding:18px;box-shadow:0 4px 18px rgba(30,27,58,.07)}
+.stat-card b{display:block;font-size:24px;line-height:1.2;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat-card span{color:var(--muted);font-size:13px;font-weight:600}
+.stat-icon{width:48px;height:48px;border-radius:14px;background:var(--panel-2);display:grid;place-items:center;font-size:22px;flex:none}
+.section-title{margin:30px 0 14px;font-size:18px;font-weight:700}
+.action-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.action-card{display:flex;flex-direction:column;gap:6px;padding:22px;border-radius:16px;background:var(--panel);border:1px solid var(--line);color:var(--text);text-decoration:none;transition:transform .2s,border-color .2s,box-shadow .2s}
+.action-card:hover{transform:translateY(-3px);border-color:transparent;box-shadow:0 14px 30px rgba(109,40,217,.18)}
+.action-card span{font-size:28px}
+.action-card b{font-size:16px}
+.action-card small{color:var(--muted);font-size:13px}
+
+.msg{padding:12px 14px;border-radius:10px;background:rgba(239,68,68,.1);color:var(--bad);margin-bottom:14px;font-size:14px}
+.muted{color:var(--muted)}
+.empty{color:var(--muted);padding:40px 0;text-align:center}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);padding:12px 18px;border-radius:12px;color:#fff;display:none;box-shadow:0 8px 24px rgba(0,0,0,.2);z-index:30;max-width:90vw;font-weight:600}
+.toast.ok{background:linear-gradient(135deg,#10b981,#059669)}
+.toast.error{background:linear-gradient(135deg,#ef4444,#dc2626)}
+
+.logo-mark{background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 8px 20px rgba(109,40,217,.35)}
+.side-link.active{background:linear-gradient(90deg,rgba(109,40,217,.14),rgba(249,115,22,.08));color:var(--accent)}
+.topbar{background:rgba(255,255,255,.75);backdrop-filter:blur(10px)}
+:root[data-theme="dark"] .topbar{background:rgba(26,22,51,.75)}
+.avatar{background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+input:focus,select:focus{box-shadow:0 0 0 4px rgba(109,40,217,.15)}
+.countdown{color:var(--accent-2)}
+
+@media (max-width:820px){
+  body{grid-template-columns:1fr}
+  aside{position:fixed;left:0;top:0;width:270px;height:100vh;transform:translateX(-100%);transition:transform .2s ease;z-index:20}
+  aside.open{transform:none}
+  .backdrop.open{display:block;position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:15}
+  .menu-btn{display:inline-grid}
+  .content{padding:20px 16px}
+  .topbar{padding:12px 16px}
+  .filters{grid-template-columns:1fr}
+  .org-grid{grid-template-columns:1fr !important}
+  .hero{padding:28px 22px}
+  .hero h1{font-size:28px}
+}
+@media (max-width:560px){
+  .tagline{display:none}
+  .btn.logout{padding:8px 10px}
+}
+</style>
+</head>
+<body>
+<aside id="sidebar">
+  <div class="logo"><div class="logo-mark" id="logoMark">R</div><span id="brand">Reserva</span></div>
+  <nav id="sideNav" style="display:flex;flex-direction:column;gap:6px"></nav>
+  <div class="side-foot" id="sideFoot"></div>
+</aside>
+<div class="backdrop" id="backdrop"></div>
+
+<main>
+  <div class="topbar">
+    <div class="top-left">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+      <span class="tagline">Discover events. Reserve your place.</span>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="Switch theme">☾</button>
+      <div class="auth-actions" id="authActions"></div>
+    </div>
+  </div>
+  <div class="content" id="app"></div>
+</main>
+<div id="toast" class="toast"></div>
+
+<script>
+const API = "/api";
+const BRAND = "Reserva";   // change this one line to rename the site
+const THEME_KEY = "reserva-theme";
+
+const app = document.getElementById("app");
+const COVERS = [
+  ["#7c3aed","#ec4899"], ["#0ea5e9","#6366f1"], ["#f97316","#facc15"],
+  ["#10b981","#06b6d4"], ["#ec4899","#f43f5e"], ["#8b5cf6","#22d3ee"]
+];
+let allEvents = [];
+let currentPage = "events";
+let countdownTimer = null;
+let currentUser = null;
+
+// ---------- helpers ----------
+
+function escapeHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+// Treat timestamps without a timezone as UTC, so dates and countdowns are correct
+function toDate(s) {
+  return new Date(/Z|[+-]\d\d:\d\d$/.test(s) ? s : s + "Z");
+}
+
+function fmtDate(s) {
+  return toDate(s).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+}
+
+function initials(name) {
+  return (name || "?").split(" ").filter(Boolean).slice(0, 2)
+    .map(p => p[0].toUpperCase()).join("") || "?";
+}
+
+function avatar(name, extra = "") {
+  return `<span class="avatar ${extra}">${escapeHtml(initials(name))}</span>`;
+}
+
+function token() { return localStorage.getItem("token"); }
+
+function toast(text, ok = true) {
+  const t = document.getElementById("toast");
+  t.textContent = text;
+  t.className = ok ? "toast ok" : "toast error";
+  t.style.display = "block";
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => (t.style.display = "none"), 4000);
+}
+
+function uuid() {
+  return crypto.randomUUID ? crypto.randomUUID()
+    : Date.now() + "-" + Math.random().toString(36).slice(2);
+}
+
+async function api(method, path, body, extraHeaders = {}) {
+  const headers = { "Content-Type": "application/json", ...extraHeaders };
+  if (token()) headers["Authorization"] = "Bearer " + token();
+
+  const res = await fetch(API + path, {
+    method, headers, body: body ? JSON.stringify(body) : undefined,
+  });
+  let data = null;
+  try { data = await res.json(); } catch {}
+
+  if (res.status === 401 && path !== "/auth/login") {
+    logout(false);
+    throw new Error("Your session expired. Please sign in again.");
+  }
+  if (!res.ok) {
+    let msg = data && data.detail;
+    if (Array.isArray(msg)) msg = msg.map(e => e.msg).join(", ");
+    throw new Error(msg || `Request failed (${res.status})`);
+  }
+  return data;
+}
+
+// Disables a button while an action runs, so it can't be clicked twice.
+async function withBusy(btn, fn) {
+  if (btn && btn.dataset.busy) return;
+  const label = btn ? btn.innerHTML : "";
+  if (btn) { btn.dataset.busy = "1"; btn.disabled = true; btn.textContent = "Please wait…"; }
+  try { await fn(); }
+  catch (err) { toast(err.message, false); }
+  finally {
+    if (btn) { delete btn.dataset.busy; btn.disabled = false; btn.innerHTML = label; }
+  }
+}
+
+function onFormSubmit(form, fn) {
+  form.onsubmit = (ev) => {
+    ev.preventDefault();
+    const btn = form.querySelector("button");
+    withBusy(btn, () => fn(new FormData(form)));
+  };
+}
+
+async function loadMe(force = false) {
+  if (!token()) { currentUser = null; return null; }
+  if (currentUser && !force) return currentUser;
+  try { currentUser = await api("GET", "/auth/me"); }
+  catch { currentUser = null; }
+  return currentUser;
+}
+
+function logout(redirect = true) {
+  localStorage.removeItem("token");
+  currentUser = null;
+  if (redirect) {
+    toast("You have been logged out");
+    location.hash = "#/login";
+  }
+  renderNav();
+}
+
+function pill(text, cls) { return `<span class="pill ${cls}">${text}</span>`; }
+
+const STATUS_CLASS = { confirmed: "ok", active: "info", cancelled: "bad", expired: "bad" };
+function statusPill(s) { return pill(s, STATUS_CLASS[s] || "info"); }
+
+function seatStatus(e) {
+  if (e.seats_available === 0) return ["bad", "Sold out"];
+  if (e.seats_available <= Math.max(3, e.capacity * 0.2)) return ["warn", "Limited seats"];
+  return ["ok", "Available"];
+}
+
+function coverColors(id) {
+  const n = [...id].reduce((a, c) => a + c.charCodeAt(0), 0);
+  return COVERS[n % COVERS.length];
+}
+
+function field(label, inputHtml) {
+  return `<div class="field"><label>${label}</label>${inputHtml}</div>`;
+}
+
+// ---------- theme and mobile menu ----------
+
+function currentTheme() {
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+}
+
+function toggleTheme() {
+  const next = currentTheme() === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem(THEME_KEY, next);
+  renderNav();
+}
+
+function toggleMenu(open) {
+  document.getElementById("sidebar").classList.toggle("open", open);
+  document.getElementById("backdrop").classList.toggle("open", open);
+}
+
+// ---------- navigation ----------
+
+function renderNav() {
+  const loggedIn = !!token() && !!currentUser;
+  document.getElementById("brand").textContent = BRAND;
+  document.getElementById("logoMark").textContent = BRAND[0];
+  document.title = BRAND;
+
+  const link = (key, href, label) =>
+    `<a class="side-link ${currentPage === key ? "active" : ""}" href="${href}">${label}</a>`;
+
+  let html = `<div class="side-label">Discover</div>` + link("events", "#/events", "Explore events");
+  if (loggedIn) {
+    html += `<div class="side-label" style="margin-top:14px">My account</div>`
+      + link("profile", "#/profile", "My profile")
+      + link("holds", "#/holds", "My holds")
+      + link("bookings", "#/bookings", "My bookings");
+    html += `<div class="side-label" style="margin-top:14px">Host</div>`
+      + link("organiser", "#/organiser", "Host an event");
+  } else {
+    html += `<div class="side-label" style="margin-top:14px">Get started</div>`
+      + link("login", "#/login", "Sign in") + link("register", "#/register", "Create account");
+  }
+  document.getElementById("sideNav").innerHTML = html;
+
+  document.getElementById("sideFoot").innerHTML = loggedIn
+    ? `<div class="user-mini">${avatar(currentUser.name)}<div><b>${escapeHtml(currentUser.name)}</b><span>${escapeHtml(currentUser.email)}</span></div></div>`
+    : "Browse events freely. Sign in to book seats.";
+
+  document.getElementById("authActions").innerHTML = loggedIn
+    ? `<a class="avatar-link" href="#/profile" title="My profile">${avatar(currentUser.name)}</a>
+       <button class="btn logout" onclick="logout()">⎋ Log out</button>`
+    : `<a class="btn" href="#/login">Sign in</a><a class="btn primary" href="#/register">Get started</a>`;
+
+  const themeBtn = document.getElementById("themeBtn");
+  const dark = currentTheme() === "dark";
+  themeBtn.textContent = dark ? "☀" : "☾";
+  themeBtn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+}
+
+// ---------- countdown timers ----------
+
+function startCountdowns() {
+  stopCountdowns();
+  const tick = () => {
+    document.querySelectorAll("[data-expires]").forEach(el => {
+      const ms = toDate(el.dataset.expires) - Date.now();
+      if (ms <= 0) {
+        el.textContent = "Expired";
+        el.closest("tr")?.querySelectorAll("button").forEach(b => (b.disabled = true));
+      } else {
+        const s = Math.floor(ms / 1000);
+        el.textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+      }
+    });
+  };
+  tick();
+  countdownTimer = setInterval(tick, 1000);
+}
+
+function stopCountdowns() {
+  clearInterval(countdownTimer);
+  countdownTimer = null;
+}
+
+async function render() {
+  stopCountdowns();
+  toggleMenu(false);
+  const [page = "events", id] = location.hash.replace(/^#\/?/, "").split("/");
+  currentPage = page;
+  await loadMe();
+  renderNav();
+  app.innerHTML = `<p class="muted">Loading…</p>`;
+  try {
+    if (!token() && ["holds", "bookings", "organiser", "profile"].includes(page)) {
+      return showLogin("Please sign in first.");
+    }
+    switch (page) {
+      case "login":     return showLogin();
+      case "register":  return showRegister();
+      case "event":     return await showEvent(id);
+      case "profile":   return await showProfile();
+      case "holds":     return await showHolds();
+      case "bookings":  return await showBookings();
+      case "organiser": return await showHost();
+      default:          return await showEvents();
+    }
+  } catch (err) {
+    app.innerHTML = `<div class="msg">${escapeHtml(err.message)}</div>`;
+  }
+}
+
+window.addEventListener("hashchange", render);
+
+// ---------- sign in / sign up ----------
+
+function showLogin(notice = "") {
+  app.innerHTML = `
+    <h1>Welcome back</h1>
+    <p class="sub">Sign in to book seats, manage your tickets and host events.</p>
+    <div class="panel">
+      ${notice ? `<div class="msg">${escapeHtml(notice)}</div>` : ""}
+      <form id="loginForm">
+        ${field("Email", `<input name="email" type="email" required>`)}
+        ${field("Password", `<input name="password" type="password" required>`)}
+        <button class="btn primary">Sign in</button>
+      </form>
+      <p class="muted">New here? <a href="#/register" style="color:var(--accent)">Create an account</a></p>
+    </div>`;
+
+  onFormSubmit(document.getElementById("loginForm"), async (f) => {
+    const r = await api("POST", "/auth/login", { email: f.get("email"), password: f.get("password") });
+    localStorage.setItem("token", r.access_token);
+    currentUser = null;
+    toast("Signed in");
+    location.hash = "#/events";
+  });
+}
+
+function showRegister() {
+  app.innerHTML = `
+    <h1>Create account</h1>
+    <p class="sub">Book seats for events you like, and host your own.</p>
+    <div class="panel">
+      <form id="registerForm">
+        ${field("Full name", `<input name="name" required minlength="2">`)}
+        ${field("Email", `<input name="email" type="email" required>`)}
+        ${field("Password (min 8 characters)", `<input name="password" type="password" required minlength="8">`)}
+        <button class="btn primary">Create account</button>
+      </form>
+      <p class="muted">Already have an account? <a href="#/login" style="color:var(--accent)">Sign in</a></p>
+    </div>`;
+
+  onFormSubmit(document.getElementById("registerForm"), async (f) => {
+    const email = f.get("email"), password = f.get("password");
+    await api("POST", "/auth/register", { name: f.get("name"), email, password });
+    const r = await api("POST", "/auth/login", { email, password });
+    localStorage.setItem("token", r.access_token);
+    currentUser = null;
+    toast("Account created. Welcome!");
+    location.hash = "#/events";
+  });
+}
+
+// ---------- profile ----------
+
+async function showProfile() {
+  const me = await loadMe(true);
+  if (!me) throw new Error("Could not load your profile. Please sign in again.");
+
+  const [holds, bookings, hosted] = await Promise.all([
+    api("GET", "/holds"),
+    api("GET", "/bookings?status=confirmed"),
+    api("GET", "/organiser/events"),
+  ]);
+  const active = holds.filter(h => h.status === "active").length;
+  const spent = bookings.reduce((sum, b) => sum + b.quantity * b.unit_price, 0);
+
+  const stats = [
+    ["Active holds", active, "⏳"],
+    ["Bookings", bookings.length, "🎟️"],
+    ["Total spent", "₹" + spent, "💳"],
+    ["Events hosted", hosted.length, "📅"],
+  ];
+  const joined = toDate(me.created_at).toLocaleDateString("en-IN", { dateStyle: "long" });
+
+  app.innerHTML = `
+    <section class="profile-hero">
+      ${avatar(me.name, "xl")}
+      <div class="profile-info">
+        <span class="eyebrow">Your account</span>
+        <h1>${escapeHtml(me.name)}</h1>
+        <p class="muted">${escapeHtml(me.email)}</p>
+        <div class="row-wrap" style="gap:12px;margin-top:10px">
+          <span class="muted small">Member since ${joined}</span>
+        </div>
+      </div>
+      <button class="btn logout" onclick="logout()">⎋ Log out</button>
+    </section>
+
+    <div class="stat-cards">
+      ${stats.map(([label, value, icon]) => `
+        <div class="stat-card">
+          <div class="stat-icon">${icon}</div>
+          <div><b>${value}</b><span>${label}</span></div>
+        </div>`).join("")}
+    </div>
+
+    <h3 class="section-title">Quick actions</h3>
+    <div class="action-grid">
+      <a class="action-card" href="#/events"><span>🔍</span><b>Explore events</b><small>Find something new to attend</small></a>
+      <a class="action-card" href="#/holds"><span>⏳</span><b>My holds</b><small>Confirm before the timer runs out</small></a>
+      <a class="action-card" href="#/bookings"><span>🎟️</span><b>My bookings</b><small>View and manage your tickets</small></a>
+      <a class="action-card" href="#/organiser"><span>✨</span><b>Host an event</b><small>Create events and track ticket sales</small></a>
+    </div>`;
+}
+
+// ---------- events ----------
+
+function eventCard(e) {
+  const [c1, c2] = coverColors(e.id);
+  const [cls, label] = seatStatus(e);
+  const d = toDate(e.starts_at);
+  const day = d.getDate();
+  const month = d.toLocaleString("en-IN", { month: "short" });
+  return `
+    <div class="event">
+      <div class="cover" style="background:linear-gradient(135deg,${c1},${c2})">
+        <div class="date-badge"><b>${day}</b><span>${month}</span></div>
+        <span class="initial">${escapeHtml(e.title[0] || "•")}</span>
+      </div>
+      <div class="event-body">
+        <h3 class="event-title">${escapeHtml(e.title)}</h3>
+        <div class="meta">📍 ${escapeHtml(e.venue)}</div>
+        <div class="meta">🕒 ${fmtDate(e.starts_at)}</div>
+        <div class="meta">${e.seats_available} of ${e.capacity} seats left</div>
+        <div class="event-foot">
+          <span class="price">${e.price ? "₹" + e.price : "Free"}</span>
+          ${pill(label, cls)}
+        </div>
+        <a class="btn primary sm" href="#/event/${e.id}" style="margin-top:8px;justify-content:center">View and book</a>
+      </div>
+    </div>`;
+}
+
+async function showEvents() {
+  allEvents = await api("GET", "/events");
+  const seatsOpen = allEvents.reduce((sum, e) => sum + e.seats_available, 0);
+  app.innerHTML = `
+    <section class="hero">
+      <span class="eyebrow">Live near you</span>
+      <h1>Find your next unforgettable experience</h1>
+      <p>Concerts, tech summits, workshops and talks. Hold your seats in seconds and confirm when you're ready.</p>
+      <div class="hero-chips">
+        <span>🎫 ${allEvents.length} upcoming events</span>
+        <span>⚡ ${seatsOpen} seats open</span>
+        <span>🔒 Secure seat holds</span>
+      </div>
+    </section>
+
+    <div class="filters">
+      ${field("Search", `<input id="q" placeholder="Search by title or venue…" oninput="applyFilters()">`)}
+      ${field("Date", `<select id="when" onchange="applyFilters()">
+        <option value="any">Any date</option>
+        <option value="7">Next 7 days</option>
+        <option value="30">Next 30 days</option></select>`)}
+      <div class="field"><button class="btn primary" onclick="applyFilters()">Apply</button></div>
+    </div>
+
+    <div class="section-head">
+      <h2>Upcoming events</h2>
+      <p class="muted small" id="count"></p>
+    </div>
+    <div class="grid" id="eventGrid"></div>`;
+  applyFilters();
+}
+
+function applyFilters() {
+  const q = (document.getElementById("q")?.value || "").toLowerCase().trim();
+  const when = document.getElementById("when")?.value || "any";
+  const now = Date.now();
+
+  const list = allEvents.filter(e => {
+    const matchesText = !q || e.title.toLowerCase().includes(q) || e.venue.toLowerCase().includes(q);
+    const inRange = when === "any" || (toDate(e.starts_at) - now <= Number(when) * 86400000);
+    return matchesText && inRange;
+  });
+
+  document.getElementById("count").textContent = `Showing ${list.length} of ${allEvents.length}`;
+  document.getElementById("eventGrid").innerHTML = list.length
+    ? list.map(eventCard).join("")
+    : `<div class="empty">${allEvents.length ? "No events match your filters." : "No events yet. Create one from Host an event."}</div>`;
+}
+
+async function showEvent(id) {
+  const e = await api("GET", `/events/${id}`);
+  const maxQty = Math.min(10, e.seats_available);
+  const [cls, label] = seatStatus(e);
+  const isOwn = currentUser && currentUser.id === e.organiser_id;
+
+  let action;
+  if (!token()) {
+    action = `<p class="muted"><a href="#/login" style="color:var(--accent)">Sign in</a> to book seats.</p>`;
+  } else if (isOwn) {
+    action = `<p class="muted">This is your event. <a href="#/organiser" style="color:var(--accent)">Manage your events</a>.</p>`;
+  } else {
+    action = `
+      <div class="row-wrap">
+        <div class="field">
+          <label>Seats</label>
+          <div class="stepper">
+            <button type="button" class="btn sm" id="qtyDec" ${maxQty ? "" : "disabled"}>−</button>
+            <input id="qty" type="number" value="1" min="1" max="${maxQty}" readonly>
+            <button type="button" class="btn sm" id="qtyInc" ${maxQty ? "" : "disabled"}>+</button>
+          </div>
+        </div>
+        <button class="btn primary" id="holdBtn" ${maxQty ? "" : "disabled"}>${maxQty ? "Hold seats" : "Sold out"}</button>
+      </div>
+      <p class="muted small">Held seats are reserved for 10 minutes. Confirm them on My holds.</p>`;
+  }
+
+  app.innerHTML = `
+    <a href="#/events" class="muted">← Back to events</a>
+    <h1 style="margin-top:12px">${escapeHtml(e.title)}</h1>
+    <p class="sub">📍 ${escapeHtml(e.venue)} · 🕒 ${fmtDate(e.starts_at)}</p>
+    <div class="panel">
+      <p>${escapeHtml(e.description || "No description provided.")}</p>
+      <p>
+        <span class="price">${e.price ? "₹" + e.price : "Free"}</span> per seat &nbsp;
+        ${pill(label, cls)} &nbsp;
+        <span class="muted">${e.seats_available} of ${e.capacity} left</span>
+        <button class="btn sm" onclick="showEvent('${id}')" style="margin-left:8px">Refresh</button>
+      </p>
+      ${action}
+    </div>`;
+
+  const qty = document.getElementById("qty");
+  if (qty) {
+    document.getElementById("qtyDec").onclick = () => (qty.value = Math.max(1, Number(qty.value) - 1));
+    document.getElementById("qtyInc").onclick = () => (qty.value = Math.min(maxQty, Number(qty.value) + 1));
+    document.getElementById("holdBtn").onclick = (ev) =>
+      withBusy(ev.currentTarget, () => holdSeats(id, Number(qty.value)));
+  }
+}
+
+async function holdSeats(eventId, quantity) {
+  await api("POST", "/holds", { event_id: eventId, quantity });
+  toast("Seats held. Confirm within 10 minutes.");
+  location.hash = "#/holds";
+}
+
+// ---------- holds ----------
+
+async function showHolds() {
+  const holds = await api("GET", "/holds");
+  app.innerHTML = `
+    <h1>My holds</h1>
+    <p class="sub">Confirm before the timer runs out, or the seats are released.</p>
+    ${holds.length ? `
+    <table>
+      <tr><th>Seats</th><th>Status</th><th>Time left</th><th></th></tr>
+      ${holds.map(h => `
+        <tr>
+          <td>${h.quantity}</td>
+          <td>${statusPill(h.status)}</td>
+          <td>${h.status === "active"
+            ? `<span class="countdown" data-expires="${h.expires_at}"></span>`
+            : `<span class="muted">${fmtDate(h.expires_at)}</span>`}</td>
+          <td>${h.status === "active" ? `
+            <button class="btn primary sm" onclick="confirmHold('${h.id}', this)">Confirm</button>
+            <button class="btn danger sm" onclick="cancelHold('${h.id}', this)">Cancel</button>` : ""}
+          </td>
+        </tr>`).join("")}
+    </table>` : `<div class="empty">No holds yet. <a href="#/events" style="color:var(--accent)">Browse events</a></div>`}`;
+  startCountdowns();
+}
+
+async function confirmHold(holdId, btn) {
+  await withBusy(btn, async () => {
+    await api("POST", "/bookings", { hold_id: holdId }, { "Idempotency-Key": uuid() });
+    toast("Booking confirmed!");
+    location.hash = "#/bookings";
+  });
+}
+
+async function cancelHold(holdId, btn) {
+  if (!confirm("Release these seats? This cannot be undone.")) return;
+  await withBusy(btn, async () => {
+    await api("POST", `/holds/${holdId}/cancel`);
+    toast("Hold cancelled");
+    render();
+  });
+}
+
+// ---------- bookings ----------
+
+async function showBookings(status = "") {
+  const bookings = await api("GET", "/bookings" + (status ? `?status=${status}` : ""));
+  app.innerHTML = `
+    <h1>My bookings</h1>
+    <p class="sub">Your confirmed and cancelled tickets.</p>
+    <div style="max-width:260px;margin-bottom:18px">
+      ${field("Status", `<select onchange="showBookings(this.value).catch(e => toast(e.message, false))">
+        <option value="">All</option>
+        <option value="confirmed" ${status === "confirmed" ? "selected" : ""}>Confirmed</option>
+        <option value="cancelled" ${status === "cancelled" ? "selected" : ""}>Cancelled</option>
+      </select>`)}
+    </div>
+    ${bookings.length ? `
+    <table>
+      <tr><th>Reference</th><th>Seats</th><th>Total</th><th>Status</th><th>Booked</th><th></th></tr>
+      ${bookings.map(b => `
+        <tr>
+          <td><code>${b.id.slice(-8)}</code></td>
+          <td>${b.quantity}</td>
+          <td>₹${b.quantity * b.unit_price}</td>
+          <td>${statusPill(b.status)}</td>
+          <td>${fmtDate(b.created_at)}</td>
+          <td>${b.status === "confirmed"
+            ? `<button class="btn danger sm" onclick="cancelBooking('${b.id}', this)">Cancel</button>` : ""}</td>
+        </tr>`).join("")}
+    </table>` : `<div class="empty">No bookings found.</div>`}`;
+}
+
+async function cancelBooking(bookingId, btn) {
+  if (!confirm("Cancel this booking? The seats will be released.")) return;
+  await withBusy(btn, async () => {
+    await api("POST", `/bookings/${bookingId}/cancel`);
+    toast("Booking cancelled");
+    render();
+  });
+}
+
+// ---------- host an event ----------
+
+async function showHost() {
+  const events = await api("GET", "/organiser/events");
+  app.innerHTML = `
+    <h1>Host an event</h1>
+    <p class="sub">Create events and track ticket sales. Anyone with an account can host.</p>
+    <div class="org-grid" style="display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:20px;align-items:start">
+      <div class="panel" style="max-width:none">
+        <h3>New event</h3>
+        <form id="newEvent">
+          ${field("Title", `<input name="title" required minlength="3">`)}
+          ${field("Venue", `<input name="venue" required minlength="2">`)}
+          ${field("Date and time", `<input name="starts_at" type="datetime-local" required>`)}
+          ${field("Capacity (seats)", `<input name="capacity" type="number" min="1" required>`)}
+          ${field("Price per seat (₹)", `<input name="price" type="number" min="0" step="1" value="0">`)}
+          ${field("Description", `<input name="description">`)}
+          <button class="btn primary">Create event</button>
+        </form>
+      </div>
+      <div>
+        ${events.length ? `
+        <table>
+          <tr><th>Event</th><th>Date</th><th>Seats left</th><th></th></tr>
+          ${events.map(e => `
+            <tr>
+              <td>${escapeHtml(e.title)}</td>
+              <td>${fmtDate(e.starts_at)}</td>
+              <td>${e.seats_available} / ${e.capacity}</td>
+              <td><button class="btn sm" onclick="showStats('${e.id}')">Stats</button></td>
+            </tr>`).join("")}
+        </table>
+        <div id="stats"></div>` : `<div class="empty">You haven't hosted any events yet.</div>`}
+      </div>
+    </div>`;
+
+  onFormSubmit(document.getElementById("newEvent"), async (f) => {
+    await api("POST", "/organiser/events", {
+      title: f.get("title"),
+      venue: f.get("venue"),
+      starts_at: new Date(f.get("starts_at")).toISOString(),
+      capacity: Number(f.get("capacity")),
+      price: Number(f.get("price") || 0),
+      description: f.get("description") || "",
+    });
+    toast("Event created");
+    render();
+  });
+}
+
+async function showStats(eventId) {
+  try {
+    const s = await api("GET", `/organiser/events/${eventId}/stats`);
+    document.getElementById("stats").innerHTML = `
+      <div class="stats">
+        <div class="stat"><b>${s.seats_sold ?? 0}</b>Seats sold</div>
+        <div class="stat"><b>${s.bookings ?? 0}</b>Bookings</div>
+        <div class="stat"><b>₹${s.revenue ?? 0}</b>Revenue</div>
+        <div class="stat"><b>${s.active_holds}</b>Active holds</div>
+        <div class="stat"><b>${s.seats_available}</b>Seats left</div>
+      </div>`;
+  } catch (err) { toast(err.message, false); }
+}
+
+// ---------- start ----------
+document.getElementById("themeBtn").onclick = toggleTheme;
+document.getElementById("menuBtn").onclick = () => toggleMenu(true);
+document.getElementById("backdrop").onclick = () => toggleMenu(false);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") toggleMenu(false); });
+render();
+</script>
+</body>
+</html>
